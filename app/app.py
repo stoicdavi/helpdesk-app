@@ -2,7 +2,7 @@ import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask,render_template
 
 app = Flask(__name__)
 ALLOWED_STATUSES = {"open", "in_progress", "closed"}
@@ -34,3 +34,9 @@ def run(sql, params=None):
    
     finally:
         conn.close()
+
+
+@app.route("/")
+def index():
+    tickets = run("SELECT * FROM tickets")
+    return render_template("index.html", tickets=tickets)
