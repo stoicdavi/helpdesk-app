@@ -69,3 +69,18 @@ def create_ticket():
         (title, description, user_id)
     )
     return redirect(url_for("index"))
+
+@app.route("/tickets/<int:ticket_id>/status", methods=["POST"])
+def update_status(ticket_id):
+    status = request.form.get("status")
+    if status not in ALLOWED_STATUSES:
+        abort(400)
+
+    run("UPDATE tickets SET status = %s WHERE id = %s", (status, ticket_id))
+    return redirect(url_for("index"))
+
+
+@app.route("/tickets/<int:ticket_id>/delete", methods=["POST"])
+def delete_ticket(ticket_id):
+    run("DELETE FROM tickets WHERE id = %s", (ticket_id,))
+    return redirect(url_for("index"))
