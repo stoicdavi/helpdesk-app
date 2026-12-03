@@ -17,6 +17,13 @@ def get_conn():
 
 )
 
+@app.route("/health")
+def health():
+    try:
+        run("SELECT 1")
+        return {"status": "OK", "database": "reachable"}
+    except Exception:
+        return {"status": "FAIL", "database": "unreachable"}, 500
 
 def run(sql, params=None):
     conn = get_conn()
