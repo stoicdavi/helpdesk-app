@@ -78,3 +78,9 @@ def update_status(ticket_id):
 
     run("UPDATE tickets SET status = %s WHERE id = %s", (status, ticket_id))
     return redirect(url_for("index"))
+
+
+@app.route("/tickets/<int:ticket_id>/delete", methods=["POST"])
+def delete_ticket(ticket_id):
+    run("DELETE FROM tickets WHERE id = %s", (ticket_id,))
+    return redirect(url_for("index"))
