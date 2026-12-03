@@ -2,7 +2,7 @@ import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
-from flask import Flask,render_template
+from flask import Flask,render_template, request, redirect, url_for
 
 app = Flask(__name__)
 ALLOWED_STATUSES = {"open", "in_progress", "closed"}
@@ -45,5 +45,27 @@ def run(sql, params=None):
 
 @app.route("/")
 def index():
-    tickets = run("SELECT * FROM tickets")
-    return render_template("index.html", tickets=tickets)
+    tickets = run(
+        """   SELECT t.id, t.title, t.description, t.status, t.created_at, u.name
+          FROM tickets t
+          JOIN users u ON t.user_id = u.id
+          ORDER BY t.created_at DESC""")
+    users = run("SELECT id, name FROM users ORDER BY name")
+    return render_template("index.html", tickets=tickets, users=users)
+
+
+@app.route("/tickets", methods=["POST"])
+
+def create_ticket():
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    user_id = request.form.get("user_id")
+
+    if not title or not description or not user_id:
+        return {"error": "Missing required fields"}, 400
+
+    run(
+        "INSERT INTO tickets (title, description, user_id) VALUES (%s, %s, %s)",
+        (title, description, user_id)
+    )
+    return redirect(url_for("index"))
