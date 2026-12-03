@@ -2,7 +2,10 @@ import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
+from flask import Flask
 
+app = Flask(__name__)
+ALLOWED_STATUSES = {"open", "in_progress", "closed"}
 
 load_dotenv()
 def get_conn():
@@ -14,10 +17,20 @@ def get_conn():
 
 )
 
-# test database connection
-try:
+
+def run(sql, params=None):
     conn = get_conn()
-    print("Database connection successful")
-    conn.close()
-except Exception as e:
-    print(f"Database connection failed: {e}")
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(sql, params)
+
+            results = cur.fetchall() if cur.description else None
+        conn.commit()
+        return results
+    
+    except Exception:
+        conn.rollback()
+        raise
+   
+    finally:
+        conn.close()
