@@ -31,7 +31,10 @@ helpdesk-app/
 └── .env                    # Database credentials (not committed)
 ```
 
-## Setup
+## Local Setup
+
+These steps are for running the app against a local PostgreSQL installation.
+For a containerized app and database, see [Run with Docker Compose](#run-with-docker-compose).
 
 ### 1. Install PostgreSQL and create the database
 
@@ -101,8 +104,7 @@ docker build -t helpdesk-app .
 
 PostgreSQL must already be running with a database and credentials configured
 as described above. The database must have a `tickets` table with a
-`created_by` column. The current `db/init.sql` still references a removed
-`users` table and must be corrected before it can initialize a new database.
+`created_by` column.
 
 Run the container using the project's `.env` file:
 
@@ -130,6 +132,50 @@ docker logs helpdesk-app
 docker stop helpdesk-app
 docker rm helpdesk-app
 ```
+
+### Run with Docker Compose
+
+Docker Compose runs the app and PostgreSQL in separate containers. Install
+Docker with the Compose plugin, then create a `.env` file in the project root:
+
+```dotenv
+DB_USER=helpdesk
+DB_PASSWORD=your-password
+DB_NAME=helpdesk
+```
+
+From the project root, build and start both services:
+
+```bash
+docker compose up --build -d
+```
+
+Open <http://127.0.0.1:8000> or check the database connection:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+The web container connects to PostgreSQL using the hostname `db`. PostgreSQL
+does not need to be installed on the host. If another app is already using
+port 8000, stop it before starting Compose.
+
+On the first start with a new database volume, PostgreSQL runs `db/init.sql` to
+create the schema and seed tickets. The `postgres_data` volume preserves data
+across container restarts and `docker compose down`. Initialization scripts do
+not run again on an existing volume, and changing the credentials in `.env`
+does not update an existing database.
+
+To check the services and logs, or stop and remove the containers while
+keeping the database volume:
+
+```bash
+docker compose ps
+docker compose logs -f
+docker compose down
+```
+
+Avoid `docker compose down -v` unless you intend to delete the database data.
 
 ## Routes
 

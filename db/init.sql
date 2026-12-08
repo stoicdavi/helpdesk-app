@@ -4,7 +4,6 @@ CREATE TABLE tickets (
     description TEXT,
     status VARCHAR(20) NOT NULL DEFAULT 'open'
         CHECK (status IN ('open', 'in_progress', 'closed')),
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     created_by VARCHAR(100) NOT NULL
 );
