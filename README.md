@@ -91,6 +91,46 @@ cd app
 ../.venv/bin/gunicorn app:app
 ```
 
+### Run with Docker (Linux)
+
+From the project root, build the image:
+
+```bash
+docker build -t helpdesk-app .
+```
+
+PostgreSQL must already be running with a database and credentials configured
+as described above. The database must have a `tickets` table with a
+`created_by` column. The current `db/init.sql` still references a removed
+`users` table and must be corrected before it can initialize a new database.
+
+Run the container using the project's `.env` file:
+
+```bash
+docker run -d --name helpdesk-app --network host --env-file .env helpdesk-app
+```
+
+Host networking lets the container reach PostgreSQL at `127.0.0.1` on the
+Linux host. The app currently uses PostgreSQL's default port (5432); `DB_PORT`
+is not read by the application.
+
+Open <http://127.0.0.1:8000> it should be active, you can now add delete or update tickets:
+![ App is running successfuly ](image-1.png)
+
+- To check the application health
+```bash
+curl http://127.0.0.1:8000/health
+```
+![Healthy application ](image.png)
+
+To view the logs or stop and remove the container:
+
+```bash
+docker logs helpdesk-app
+docker stop helpdesk-app
+docker rm helpdesk-app
+```
+
 ## Routes
 
 | Method | Path                        | Description                        |
