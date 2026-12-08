@@ -2,7 +2,7 @@ import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
-from flask import Flask,render_template, request, redirect, url_for
+from flask import Flask,render_template, request, redirect, url_for, abort
 
 app = Flask(__name__)
 ALLOWED_STATUSES = {"open", "in_progress", "closed"}
@@ -46,12 +46,10 @@ def run(sql, params=None):
 @app.route("/")
 def index():
     tickets = run(
-        """   SELECT t.id, t.title, t.description, t.status, t.created_at, u.name
+        """   SELECT t.id, t.title, t.description, t.status, t.created_at, t.created_by
           FROM tickets t
-          JOIN users u ON t.user_id = u.id
           ORDER BY t.created_at DESC""")
-    users = run("SELECT id, name FROM users ORDER BY name")
-    return render_template("index.html", tickets=tickets, users=users)
+    return render_template("index.html", tickets=tickets)
 
 
 @app.route("/tickets", methods=["POST"])
@@ -59,14 +57,14 @@ def index():
 def create_ticket():
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
-    user_id = request.form.get("user_id")
+    created_by = request.form.get("created_by")
 
-    if not title or not description or not user_id:
+    if not title or not description or not created_by:
         return {"error": "Missing required fields"}, 400
 
     run(
-        "INSERT INTO tickets (title, description, user_id) VALUES (%s, %s, %s)",
-        (title, description, user_id)
+        "INSERT INTO tickets (title, description, created_by) VALUES (%s, %s, %s)",
+        (title, description, created_by)
     )
     return redirect(url_for("index"))
 
